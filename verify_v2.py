@@ -14,7 +14,8 @@ from kafka.errors import KafkaTimeoutError
 from pyspark.errors import StreamingQueryException
 
 from events import lifecycle, validate, publish
-from integrity import connect, initialize, persist
+from integrity import connect, persist
+from control import bootstrap
 from stream_v2 import session, stream
 
 
@@ -46,7 +47,7 @@ def main():
         now = datetime.now(timezone.utc)
         manifest.write_text(json.dumps([name, now.isoformat()]))
     db = connect(name)
-    initialize(db)
+    bootstrap(db)
     servers = os.environ["KAFKA_BOOTSTRAP_SERVERS"]
     placed, confirmed, shipped, delivered = lifecycle(UUID(int=1), UUID(int=2), "sku", 12500, now)
     if not resume:
@@ -132,6 +133,11 @@ def main():
     consume()
     assert snapshot(db) == (4, 1, 12500, 4, 3)
     print("PASS checkpoint continuation and reconciliation", snapshot(db), flush=True)
+    with db, db.cursor() as c:
+        c.execute("SELECT key,n FROM v2.totals")
+        totals = dict(c.fetchall())
+        assert totals["value"] == 12500 and totals["orders"] == 1 and totals["accepted"] == 4
+        print("PASS transactional rollups", totals, flush=True)
     producer.close()
     db.close()
     spark.stop()

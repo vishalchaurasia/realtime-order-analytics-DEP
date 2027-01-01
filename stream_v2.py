@@ -1,4 +1,5 @@
 import json
+import time
 import os
 from contextlib import closing
 from datetime import timezone
@@ -18,7 +19,7 @@ def session():
     return spark
 
 
-def stream(spark, db, topic, checkpoint, once=False, after_commit=None):
+def stream(spark, db, topic, checkpoint, once=False, after_commit=None, supervised=False):
     source = (spark.readStream.format("kafka")
               .option("kafka.bootstrap.servers", os.environ["KAFKA_BOOTSTRAP_SERVERS"])
               .option("subscribe", topic).option("startingOffsets", "earliest")
@@ -31,6 +32,7 @@ def stream(spark, db, topic, checkpoint, once=False, after_commit=None):
     tagged = source.withColumn("first", F.lit(False)).unionByName(first.withColumn("first", F.lit(True)))
 
     def write(frame, batch):
+        started = time.monotonic()
         records = frame.collect()
         if not records:
             return
@@ -39,14 +41,17 @@ def stream(spark, db, topic, checkpoint, once=False, after_commit=None):
                  bytes(r.value or b""), (r.partition, r.offset) not in winners)
                 for r in records if not r.first]
         generation = json.loads((Path(checkpoint) / "metadata").read_text())["id"]
-        if persist(db, generation, batch, rows) and after_commit:
+        if persist(db, generation, batch, rows, started if supervised else None) and after_commit:
             after_commit()
 
     writer = (tagged.writeStream.queryName("orders_v2").foreachBatch(write)
               .option("checkpointLocation", checkpoint))
     writer = writer.trigger(availableNow=True) if once else writer.trigger(
         processingTime=os.getenv("BATCH_INTERVAL", "15 seconds"))
-    writer.start().awaitTermination()
+    query = writer.start()
+    if supervised:
+        return query
+    query.awaitTermination()
 
 
 if __name__ == "__main__":

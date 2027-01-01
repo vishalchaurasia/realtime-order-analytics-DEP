@@ -6,3 +6,8 @@
 !integrity.py
 !setup/v2.sql
 !verify_v2.py
+!control.py
+!worker.py
+!setup/control.sql
+!test_controls.py
+!.streamlit/config.toml

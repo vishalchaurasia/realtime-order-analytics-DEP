@@ -1,6 +1,7 @@
 import json
+import time
 import os
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import psycopg2
@@ -62,7 +63,7 @@ def classify(c, raw, received):
     return "accepted"
 
 
-def persist(db, generation, batch, rows):
+def persist(db, generation, batch, rows, started=None):
     # Single topic, serialized writer. Exceptions roll back all tables and the ledger.
     with db, db.cursor() as c:
         c.execute("SELECT pg_advisory_xact_lock(202702)")
@@ -76,9 +77,20 @@ def persist(db, generation, batch, rows):
         c.execute("""SELECT s.* FROM stage s LEFT JOIN v2.deliveries d
                      ON (s.p,s.off)=(d.partition_id,d.kafka_offset)
                      WHERE d.kafka_offset IS NULL ORDER BY s.p,s.off""")
+        accepted_times = []
         for p, off, received, raw, repeated in c.fetchall():
             outcome = classify(c, raw, received)
+            if started is not None and outcome == "accepted":
+                accepted_times.append(datetime.fromisoformat(json.loads(bytes(raw))["event_ts"]))
             c.execute("INSERT INTO v2.deliveries VALUES (%s,%s,%s,%s,%s,%s)",
                       (p, off, received, raw, repeated, outcome))
         c.execute("INSERT INTO v2.batches(query_name,generation,batch_id) VALUES (%s,%s,%s)", identity)
+        if started is not None:
+            c.execute("""UPDATE v2.batches SET records=%s,duration_ms=%s,
+                      event_to_commit_ms=extract(epoch from committed_at-%s::timestamptz)*1000,
+                      latency_ms=extract(epoch from committed_at-%s::timestamptz)*1000
+                      WHERE (query_name,generation,batch_id)=(%s,%s,%s)""",
+                      (len(rows), round(1000*(time.monotonic()-started)), max(accepted_times, default=None),
+                       max(r[2] for r in rows), *identity))
+            c.execute("UPDATE v2.workers SET activity=clock_timestamp() WHERE role='consumer'")
         return True

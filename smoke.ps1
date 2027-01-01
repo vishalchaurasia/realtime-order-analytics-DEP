@@ -29,7 +29,7 @@ app = AppTest.from_file('dashboard.py').run(timeout=45)
 assert not app.exception and not app.error
 values = {m.label: m.value for m in app.metric}
 print(values)
-assert values['Kafka metadata'] == 'Topic found'
+assert any('Topic found' in item.value for item in app.markdown)
 assert int(values['Accepted events'].replace(',', '')) >= $current
 assert int(values['Unique orders'].replace(',', '')) > 0
 "@ | docker compose --env-file NUL -p ordersv2 -f compose.yaml exec -T dashboard python -

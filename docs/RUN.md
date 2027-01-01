@@ -1,4 +1,4 @@
-# Build 2 operations
+# Build 3 operations
 
 From the repository root on develop/v2 in Windows PowerShell with Docker Desktop running in Linux container mode. The first build downloads Python, Java, PySpark and JDBC/Kafka dependencies. NUL skips the legacy .env file.
 
@@ -30,3 +30,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1
 docker compose --env-file NUL -p ordersv2 -f compose.yaml up -d --build
 powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
 ```
+
+## Build 3 control center
+
+Open http://127.0.0.1:8501 and select Pipeline Controls. Start all resumes both logical workers even after a full Compose restart if desired state was stopped. Confirm acknowledgement in command history and check the worker states. Logical stop leaves the dashboard, broker, database and supervisors available. Before stopping Docker, choose Stop all and wait for both workers to show stopped. Docker startup preserves logical targets. Start both workers before running smoke or control tests.
+
+Live Monitoring shows actual offset backlog. Pause the producer to drain. Pause the consumer briefly to buffer. Keep pauses below retention. Rate changes apply after acknowledgement. The overview refreshes every 15 seconds and controls every 5 seconds.
+
+Run sequentially from the repository root with both workers running. Control acceptance temporarily pauses, restarts and changes the live rate, ending at 1/s. Fault checks use a separate database and missing checkpoint path. No fixture faults are exposed through the UI.
+
+```powershell
+Get-Content test_controls.py -Raw | docker exec -i ordersv2-dashboard-1 python -u -
+Get-Content test_faults.py -Raw | docker exec -i ordersv2-consumer-1 python -
+powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
+```
+
+If a worker is unknown, inspect Compose status. Logical start needs a running supervisor. Never remove checkpoint files to clear a failed state. Inspect the container logs locally and preserve database and Kafka history.

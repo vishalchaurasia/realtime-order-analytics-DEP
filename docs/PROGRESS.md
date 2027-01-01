@@ -21,3 +21,12 @@
 - Dashboard test showed 16 events, 4 orders and INR 4,696. Later SQL showed 26 events, 7 orders and 2 commits. Stack running at http://127.0.0.1:8501. See RUN.md. Container memory snapshot about 899 MiB combined. Host free RAM around 809 MiB during startup. No large fixture run.
 - No runtime blocker. Fixture topics and databases retained. Risks include single broker, producer exhaustion, driver collection, full-history dashboard queries and unbounded database growth. See ARCHITECTURE.md.
 - Next: Build 3 pipeline controls and dashboard styling. Preserve replay and quarantine checks.
+
+## 2027-01-01 | Build 3 validated
+
+- Build 2 committed locally as f37d10d on develop/v2. Build 3 remains uncommitted. No push or merge. Historical ADR and audit reconciliation still open.
+- PostgreSQL commands, worker heartbeats, advisory locks, bounded monitoring and five Streamlit pages active. See RUN.md and ARCHITECTURE.md. Local dashboard http://127.0.0.1:8501. Both workers left running at target 1 event/s.
+- Fixed incompatible Kafka offset timeout argument. Streamlit AppTest exercised all five pages, pause, rate change and Start all. Final run measured partition 0 backlog 8 -> 27 -> 0. Earlier pass 6 -> 24 -> 0. Verified both workers stopped, restarted and resumed, same checkpoint generation and supervisor identities, subsequent batch growth and matching financial totals.
+- Isolated tests passed for stale heartbeats, command timeout, duplicate process refusal and failure on missing checkpoint. Build 2 regression and transactional totals passed across two Spark processes. Final smoke growth 1,506 -> 1,517 accepted events, 390 orders and INR 889,897 at sample time. No browser screenshot inspection.
+- Measured about 1,108 MiB combined containers during testing, host free RAM about 856 MiB. Keep tests sequential. Fixture databases/topics retained. Logical stops keep supervisors and Spark JVM resident. Acknowledgement timeout cannot cancel active work. No city field in v2. No runtime blocker.
+- Next Build 4: dbt-powered business models and reconciliation. Reserve destructive failure injection for isolated Build 5 testing.

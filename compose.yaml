@@ -52,20 +52,20 @@ services:
     entrypoint: [/opt/kafka/bin/kafka-topics.sh, --bootstrap-server, kafka:9092, --create, --if-not-exists, --topic, orders_v2, --config, message.timestamp.type=LogAppendTime, --partitions, "1", --replication-factor, "1"]
   producer:
     build: {context: ., target: publisher}
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-    command: [python, -c, "from events import run; run()"]
+    environment: *db
+    volumes: [keys:/keys:ro]
+    command: [python, worker.py, producer]
     depends_on:
+      postgres: {condition: service_healthy}
       topic: {condition: service_completed_successfully}
   consumer:
     build: {context: ., target: consumer}
     environment:
       <<: *db
       CHECKPOINT_PATH: /state/orders_v2
-      BATCH_INTERVAL: 15 seconds
       SPARK_LOCAL_IP: 127.0.0.1
     volumes: [keys:/keys:ro, state:/state]
-    command: [spark-submit, --master, "local[1]", --driver-memory, 512m, --conf, spark.ui.enabled=false, stream_v2.py]
+    command: [spark-submit, --master, "local[1]", --driver-memory, 512m, --conf, spark.ui.enabled=false, worker.py, consumer]
     depends_on:
       topic: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
