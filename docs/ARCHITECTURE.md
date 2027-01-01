@@ -29,3 +29,9 @@ The root stack still has five long-lived containers. Streamlit submits typed com
 - Database triggers maintain totals in the ingestion transaction, initialized once from existing history. Per-partition backlog uses Kafka end minus one past the maximum persisted source offset including quarantine. The dashboard uses bounded history, indexed activity windows and six-second Kafka caching. Offsets from different samples can temporarily disagree. Missing or impossible offsets are unavailable.
 - Batch duration starts at foreachBatch entry and excludes final commit and Spark checkpoint work. Event and broker latency use newest accepted event timestamp and newest append respectively, measured to the database batch marker. Wall-clock skew matters. Pre-upgrade timing fields are unknown.
 - Local trust only. Workers and UI share the development database account. Command IDs are an operational history, not authenticated user attribution. Pausing beyond Kafka retention can cause data loss.
+
+## Build 4 analytics
+
+One small Python runner in the analytics container polls report_v2.settings every five seconds. A session advisory lock excludes a second owner. A coalesced manual request or elapsed interval launches a fixed single-threaded dbt build with a five-minute timeout. Completion, errors and source cutoff are recorded in report_v2.runs. Startup marks interrupted attempts failed. The dashboard reads a repeatable-read snapshot of published marts and run status, independent of dbt work. A failed build leaves the previous publication intact.
+
+See ANALYTICS.md for metric definitions, model grain, capture IDs and reconciliation. The operational overview still reads live transaction totals. Business Analytics reflects its own cutoff. No city contract change or historical backfill.

@@ -30,3 +30,11 @@
 - Isolated tests passed for stale heartbeats, command timeout, duplicate process refusal and failure on missing checkpoint. Build 2 regression and transactional totals passed across two Spark processes. Final smoke growth 1,506 -> 1,517 accepted events, 390 orders and INR 889,897 at sample time. No browser screenshot inspection.
 - Measured about 1,108 MiB combined containers during testing, host free RAM about 856 MiB. Keep tests sequential. Fixture databases/topics retained. Logical stops keep supervisors and Spark JVM resident. Acknowledgement timeout cannot cancel active work. No city field in v2. No runtime blocker.
 - Next Build 4: dbt-powered business models and reconciliation. Reserve destructive failure injection for isolated Build 5 testing.
+
+## 2027-01-01 | Build 4 validated
+
+- Build 3 committed locally as 5f4c748. Build 4 in working tree on develop/v2. No push or merge. Historical ADR and audit mapping unresolved.
+- Business Analytics reads report_v2 only. See ANALYTICS.md and RUN.md. Single-thread dbt runner, 15-minute default. No contract change or city inference.
+- Three live publications succeeded. Run 3 took 17.04 s. 13 models and 36 tests passed, zero skips. Reconciled 3,324 events, 858 orders, 101 cancellations, INR 1,866,493 non-cancelled and INR 1,862,946 delivered. Daily, customer and SKU comparisons matched.
+- Isolated repeated incremental and full-build equivalence passed after backdated placement and state changes. Invalid chronology failed as expected and preserved published tables. Scheduler due decision, lock refusal, Streamlit refresh, stale classification, all pages and smoke passed. Recovery fixture preserved INR 125. Backlog 12 -> 32 -> 0 with checkpoint retained.
+- Analytics idle sample 16 MiB, final container peak 127.6 MiB. Small local data only. Capture scans source keys and copies current orders. Fixture schemas retained. No runtime blocker. Next Build 5 covers isolated outage tests, resilience and recovery procedures.

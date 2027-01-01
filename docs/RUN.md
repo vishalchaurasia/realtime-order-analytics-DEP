@@ -1,4 +1,4 @@
-# Build 3 operations
+# Build 4 operations
 
 From the repository root on develop/v2 in Windows PowerShell with Docker Desktop running in Linux container mode. The first build downloads Python, Java, PySpark and JDBC/Kafka dependencies. NUL skips the legacy .env file.
 
@@ -6,7 +6,6 @@ From the repository root on develop/v2 in Windows PowerShell with Docker Desktop
 docker desktop start
 docker compose --env-file NUL -p ordersv2 -f compose.yaml up -d --build
 docker compose --env-file NUL -p ordersv2 -f compose.yaml ps -a
-powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
 Start-Process http://127.0.0.1:8501
 ```
 
@@ -46,3 +45,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
 ```
 
 If a worker is unknown, inspect Compose status. Logical start needs a running supervisor. Never remove checkpoint files to clear a failed state. Inspect the container logs locally and preserve database and Kafka history.
+
+## Build 4 reporting
+
+Business Analytics shows simulated business metrics at the last successful cutoff. Refresh marts queues a single request. Save interval sets 5-120 minutes, default 15 after completion. Allow the runner poll, dbt time and a dashboard refresh. Stale means the latest attempt failed, the heartbeat is over 330 seconds old or the cutoff exceeds the interval plus five minutes. Unavailable means no successful publication. Check refresh history before trusting a stale snapshot.
+
+Start all from Pipeline Controls if needed after Compose startup. Logical worker controls leave analytics running. The Build 2 regression script stops analytics as well. Restore it with the root Compose up command. Run these checks separately. Use the first only after a successful publication. The second creates isolated fixture schemas and intentionally fails one lifecycle test before verifying retained data. It leaves those schemas for inspection.
+
+```powershell
+Get-Content test_analytics_ui.py -Raw | docker exec -i ordersv2-dashboard-1 python -u -
+docker compose --env-file NUL -p ordersv2 -f compose.yaml run --rm --no-deps -T analytics python -u check_analytics.py
+docker compose --env-file NUL -p ordersv2 -f compose.yaml exec -T postgres psql -U pipeline -d order_analytics -c "select id,status,cutoff,finished-started as duration,checks,error from report_v2.runs order by id desc limit 5"
+```
+
+The isolated run uses independent schemas and its own lock. Avoid running it near a scheduled refresh on low memory. Use the container project for v2. The legacy batch scripts address earlier models.

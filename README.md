@@ -1,4 +1,4 @@
-**Phase 5 | [Build 3 PowerShell quickstart](docs/RUN.md)** - Use the root Compose stack for develop/v2. Legacy instructions follow.
+**Phase 5 | [Build 4 PowerShell quickstart](docs/RUN.md)** - Use the root Compose stack for develop/v2. Business Analytics uses validated dbt publications. See [metric definitions and lineage](docs/ANALYTICS.md). Legacy instructions follow.
 
 # Real-time Order Analytics Platform (DEP)
 

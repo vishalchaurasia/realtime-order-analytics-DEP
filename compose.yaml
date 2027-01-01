@@ -69,6 +69,14 @@ services:
     depends_on:
       topic: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
+  analytics:
+    build: {context: ., target: analytics}
+    environment: *db
+    volumes: [keys:/keys:ro]
+    command: [python, -u, refresh.py]
+    depends_on:
+      postgres: {condition: service_healthy}
+      consumer: {condition: service_started}
   dashboard:
     build: {context: ., target: ui}
     environment: *db

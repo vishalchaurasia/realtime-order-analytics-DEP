@@ -1,0 +1,13 @@
+order_analytics:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST') }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_PASSWORD') }}"
+      port: 5432
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: "{{ env_var('WORK_SCHEMA', 'work_v2') }}"
+      threads: 1
+      connect_timeout: 5

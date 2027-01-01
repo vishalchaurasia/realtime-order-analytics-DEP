@@ -89,6 +89,12 @@ def controls(c, workers):
 
 
 def render(c):
+    if page == pages[4]:
+        from analytics_ui import analytics
+        with c.connection:
+            c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            analytics(c,cards,table)
+        return
     expire(c)
     c.execute(f"SELECT role,{OBSERVED},rate FROM v2.workers")
     workers = {role: (state, rate) for role,state,rate in c.fetchall()}
@@ -110,17 +116,6 @@ def render(c):
         table(c, """SELECT received,partition_id,kafka_offset,outcome AS reason,
                  encode(substring(payload from 1 for 400),'escape') AS preview
                  FROM v2.quarantine WHERE %s='All' OR outcome=%s ORDER BY received DESC LIMIT 50""", (reason,reason))
-        return
-    if page == pages[4]:
-        cards(business)
-        st.caption("All-time totals from v2. Breakdowns cover up to 1,000 current orders sorted by order ID. City is unavailable in the v2 contract. No dbt models.")
-        for col, field in zip(st.columns(3), ["status","sku","customer_id"]):
-            with col:
-                st.subheader(field.replace("_"," ").title())
-                table(c, f"""WITH sample AS (SELECT o.status,e.payload FROM v2.orders o
-                        JOIN v2.events e USING(event_id) ORDER BY o.order_id LIMIT 1000)
-                        SELECT {('status' if field=='status' else "payload->>'"+field+"'")} AS label,
-                        count(*) AS orders FROM sample GROUP BY 1 ORDER BY 2 DESC LIMIT 15""")
         return
     try:
         ends = offsets()
