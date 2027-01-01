@@ -1,9 +1,10 @@
 -- Run this once before starting the pipeline
 -- psql -U postgres -f setup/init_postgres.sql
 
-CREATE DATABASE order_analytics;
+SELECT 'CREATE DATABASE order_analytics' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'order_analytics')
+\gexec
 
-\c order_analytics;
+\c order_analytics
 
 -- ── Raw layer (written by PySpark) ────────────────────────────────────────
 CREATE SCHEMA IF NOT EXISTS raw;

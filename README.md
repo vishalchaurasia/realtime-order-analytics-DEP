@@ -1,3 +1,5 @@
+**Phase 5 | [Build 1 PowerShell quickstart](docs/RUN.md)** - Use the root Compose stack for develop/v2. Legacy instructions follow.
+
 # Real-time Order Analytics Platform (DEP)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white)
