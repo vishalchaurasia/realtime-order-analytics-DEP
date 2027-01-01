@@ -57,9 +57,14 @@
 ## Phase 6.2 | Published development branch, merge approval pending
 
 - Created origin/develop/v2 and configured upstream tracking. Local and remote SHA verified as 6cf76d224d61fcd88a6311fb651d317fa598ddd6. Only develop/v2 was pushed.
-- [Hosted validation run 53159720723](https://github.com/vishalchaurasia/realtime-order-analytics-DEP/actions/runs/53159720723) passed on 6cf76d2. GitHub reported success for the validation job.
+- [Hosted validation run 53159720723](https://github.com/vishalchaurasia/realtime-order-data-platform/actions/runs/53159720723) passed on 6cf76d2. GitHub reported success for the validation job.
 
 ## Phase 6.3 | CI maintenance and pull request preparation
 
 - Updated checkout to v7.0.1 and setup-python to v7.1.0. Python 3.11, read-only permissions and the existing validation steps remain unchanged.
 - Check the new revision's hosted run separately before merge approval. No merge, release or CV changes authorized.
+
+## Phases 6.4-6.6 | Published and renamed
+
+- [PR #1](https://github.com/vishalchaurasia/realtime-order-data-platform/pull/1) merged into main at dae7e33aa46093c6927935e39452ffb6c763658d. [Post-merge CI](https://github.com/vishalchaurasia/realtime-order-data-platform/actions/runs/53161220319) passed. [v2.0.0](https://github.com/vishalchaurasia/realtime-order-data-platform/releases/tag/v2.0.0) is the latest stable release.
+- Renamed the existing public repository in place to [vishalchaurasia/realtime-order-data-platform](https://github.com/vishalchaurasia/realtime-order-data-platform). Origin uses https://github.com/vishalchaurasia/realtime-order-data-platform.git. Local directory and Compose project names remain unchanged. Earlier names above are historical.

@@ -47,12 +47,11 @@ Placed, non-cancelled and delivered values each count an eligible order once. Th
 
 ## Quickstart
 
-Use Git, Windows PowerShell and Docker Desktop in Linux container mode. For a fresh clone, copy the repository URL from GitHub and check out the revision containing this README. The commands below assume that revision is available on the default branch. For local review, skip cloning and start in the current checkout.
+Use Git, Windows PowerShell and Docker Desktop in Linux container mode. For a fresh clone, run these commands. Skip this step if you already have a checkout.
 
 ```powershell
-$repository = Read-Host "Repository clone URL"
-git clone $repository order-analytics
-Set-Location order-analytics
+git clone https://github.com/vishalchaurasia/realtime-order-data-platform.git
+Set-Location realtime-order-data-platform
 ```
 
 From the repository root, start Docker Desktop if needed, then run:
@@ -98,7 +97,7 @@ python -m unittest discover -s tests -v
 powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
 ```
 
-The [GitHub Actions workflow](.github/workflows/validate.yml) covers compilation, unit tests, Compose validation, container dependencies, ingestion, dashboard navigation and dbt checks. Local checks passed. Hosted CI remains unverified. [Test matrix](docs/TESTING.md)
+The [GitHub Actions workflow](.github/workflows/validate.yml) covers compilation, unit tests, Compose validation, container dependencies, ingestion, dashboard navigation and dbt checks. [Hosted validation passed on the v2.0.0 release commit](https://github.com/vishalchaurasia/realtime-order-data-platform/actions/runs/53161220319). [Test matrix](docs/TESTING.md)
 
 ## Limits and next steps
 
