@@ -1,4 +1,4 @@
-# Build 5 operations
+# Local operations
 
 From the repository root on develop/v2 in Windows PowerShell with Docker Desktop running in Linux container mode. The first build downloads Python, Java, PySpark and JDBC/Kafka dependencies. NUL skips the legacy .env file.
 
@@ -26,9 +26,9 @@ Open Engineering Lab for experiment history, comparisons and resource indicators
 
 The runner preserves current worker targets. On low memory, stop both logical workers before experimenting. If you paused or stopped them yourself, restore their prior states afterward. The analytical scheduler defers refresh while a guarded experiment owns the lock. Do not run independent direct fixture processes alongside it.
 
-## Build 3 control center
+## Control center
 
-Open http://127.0.0.1:8501 and select Pipeline Controls. Start all resumes both logical workers even after a full Compose restart if desired state was stopped. Confirm acknowledgement in command history and check the worker states. Logical stop leaves the dashboard, broker, database and supervisors available. Before stopping Docker, choose Stop all and wait for both workers to show stopped. Docker startup preserves logical targets. Start both workers before running smoke or control tests.
+Open http://127.0.0.1:8501 and select Pipeline Controls. Use Start all if workers retained a stopped target across a Compose restart. Confirm acknowledgement in command history and check the worker states. Logical stop leaves the dashboard, broker, database and supervisors available. Before stopping Docker, choose Stop all and wait for both workers to show stopped. Docker startup preserves logical targets. Start both workers before running smoke or control tests.
 
 Live Monitoring shows actual offset backlog. Pause the producer to drain. Pause the consumer briefly to buffer. Keep pauses below retention. Rate changes apply after acknowledgement. The overview refreshes every 15 seconds and controls every 5 seconds.
 
@@ -42,7 +42,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
 
 If a worker is unknown, inspect Compose status. Logical start needs a running supervisor. Never remove checkpoint files to clear a failed state. Inspect the container logs locally and preserve database and Kafka history.
 
-## Build 4 reporting
+## Reporting
 
 Business Analytics shows simulated business metrics at the last successful cutoff. Refresh marts queues a single request. Save interval sets 5-120 minutes, default 15 after completion. Allow the runner poll, dbt time and a dashboard refresh. Stale means the latest attempt failed, the heartbeat is over 330 seconds old or the cutoff exceeds the interval plus five minutes. Unavailable means no successful publication. Check refresh history before trusting a stale snapshot.
 

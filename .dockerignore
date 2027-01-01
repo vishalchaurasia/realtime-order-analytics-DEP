@@ -15,9 +15,9 @@
 !dbt_project/models/v2/*.sql
 !dbt_project/models/v2/schema.yml
 !dbt_project/tests/*.sql
-!dbt_project/runtime/*.py
+!dbt_project/runtime/refresh.py
+!dbt_project/runtime/check_analytics.py
 !dbt_project/runtime/profiles.yml
-!dbt_project/runtime/*.sql
 !analytics_ui.py
 !lab.py
 !lab_ui.py

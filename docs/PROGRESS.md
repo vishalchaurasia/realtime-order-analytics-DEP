@@ -1,4 +1,4 @@
-# Phase 5 progress
+# Project progress
 
 2027-01-01 | develop/v2 | Build 1
 
@@ -41,8 +41,16 @@
 
 ## 2027-01-01 | Build 5 validated locally
 
-- Build 4 preserved as e3a1167 on develop/v2. Build 5 remains in the working tree. No push, merge or release tag. No original ADR/audit mapping found.
+- Build 4 preserved as e3a1167 on develop/v2. Build 5 was later committed as 5dcbb5e in Phase 6.1. No push, merge or release tag. No original ADR/audit mapping found.
 - Engineering Lab is page six. Host-confirmed launcher and measured results are documented in EVIDENCE.md. Recovery, Benchmark and Analytics all passed. Normal workers restored to running at 1/s. HTTP health returned ok.
 - Post-commit replay 16.487 s, 3 events and INR 125 unchanged, fourth event delivered, zero financial difference. Rate windows 1/3/5 accepted 108 measured records with zero final lag. Full and repeated incremental dbt results matched. Invalid chronology retained the prior publication.
 - Fresh startup verified on separate ordersfresh5 volumes. That project is stopped and its data retained. All four Python images passed pip check. dbt parsed and compiled. Five contract/unit tests and six-page navigation passed. Fixed control test timing to wait for a fresh batch after restart. Live backlog 8 -> 27 -> 0, checkpoint generation preserved, smoke growth 4,496 -> 4,506. Real screenshots in docs/screens.
 - CI YAML parsed locally. GitHub execution pending approval to publish. Lab datasets retained. No capacity or unconditional exactly-once claim. Next actions are review and any separately authorized release work.
+
+## Phase 6.1 | Approved locally, awaiting push approval
+
+- 2027-01-01. Build 5 is 5dcbb5e. Phase 6.1 approved for local commit on develop/v2. Retain realtime-order-analytics-DEP and existing history. MIT license added for Vishal Chaurasia, 2026-2027.
+- Finalized README, evidence, portfolio notes, operating guides, ignore rules and [draft release notes](RELEASE-v2.0.0.md). Removed generated dbt metadata and two logs from tracking only. Local files remain.
+- Previous audit covered 10 reachable commits, 136 blobs and one annotated tag including stash history. No high-confidence live secret was identified. Historical local paths, generated identifiers, attribution and legacy example defaults remain. The audit excluded unreachable objects and remote-only history.
+- Original ADR and audit numbering remain unresolved. Hosted CI has not run. Feature freeze remains active.
+- Next action requires explicit push approval. Merge, release tagging, publication and CV changes remain unauthorized.

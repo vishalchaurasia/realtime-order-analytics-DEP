@@ -2,9 +2,9 @@
 
 These are candidate project bullets, separate from professional experience. Cite [measured results](EVIDENCE.md) and keep the local scope.
 
-- Built a local Kafka, PySpark and PostgreSQL order pipeline with checkpoint-aware transactional persistence. Verified that replay after a post-commit failure preserved all three accepted events and one INR 125 order, then processed a fourth event.
+- Built a local Kafka, PySpark and PostgreSQL order pipeline with checkpoint-aware transactional persistence. Verified that replay after a post-commit failure completed in 16.487 seconds and preserved all three accepted events and one INR 125 order, then processed a fourth event.
 - Developed 13 dbt models and 36 data tests with cutoff-based reconciliation. Verified incremental and full results matched on a five-event fixture and retained the last publication after a deliberate validation failure.
-- Created a six-page Streamlit control center and isolated benchmark harness. Measured throughput and latency across 108 events at three target rates, draining all three windows to zero backlog.
+- Created a six-page Streamlit control center with three guarded experiment suites covering 11 scenarios. Measured throughput and latency across 108 events in three 12-second measurement windows, draining all three windows to zero backlog.
 
 ## Interview discussion
 

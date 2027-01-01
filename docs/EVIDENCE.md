@@ -2,6 +2,26 @@
 
 Local Windows laptop, Docker Desktop Linux VM, 8 logical CPUs, 3.72 GiB VM RAM. Results are snapshots from this project, not a capacity forecast. Experiments used separate fixture resources with application workers logically stopped. The runner never changes desired states, rates or application checkpoints.
 
+## Scenario coverage
+
+Eleven scenarios are grouped into three suites. They are not eleven independent suite runs.
+
+| # | Suite | Exercised condition | Observed outcome |
+|---|---|---|---|
+| 1 | Recovery | Duplicate event in the same and a later batch | Two duplicate deliveries |
+| 2 | Recovery | Invalid contract | Empty object quarantined |
+| 3 | Recovery | Malformed JSON | Undecodable payload quarantined |
+| 4 | Recovery | Same identity with changed amount | One conflict |
+| 5 | Recovery | Late delivery | One late record |
+| 6 | Recovery | Confirmation after shipment | State remained shipped |
+| 7 | Recovery | No active consumer query | Backlog rose to two and drained |
+| 8 | Recovery | Failure after commit | Replay left accepted IDs and order amount unchanged |
+| 9 | Recovery | Blocked SQL write | Zero accepted events after timeout, persistence resumed |
+| 10 | Analytics | Invalid milestone chronology | Failed validation retained published marts |
+| 11 | Benchmark | Three bounded producer rates | All windows drained and reconciled |
+
+The recovery and benchmark observations come from the local lab ledger and assertions in [the recovery fixture](../verify_v2.py) and [benchmark runner](../benchmark.py). The analytical comparisons use [isolated dbt fixtures](../dbt_project/runtime/check_analytics.py). The ledger itself stays in local PostgreSQL. Screenshots depict a point in time.
+
 ## Reproduce
 
 Start the project per [RUN.md](RUN.md). Choose Engineering Lab to review each workload and inspect recorded results. To reduce contention, use Stop all, wait for both workers to stop, then run one command at a time from PowerShell. Use Start all afterward if the workers were previously running.
@@ -30,7 +50,7 @@ Kafka backlog while no query was running moved 0 to 2 to 0. The second batch acc
 | Value in paise | 12500 | 12500 | 12500 |
 | Batch markers | 2 | 2 | 3 |
 
-Elapsed time from injected exception to return of the restarted replay query was 16.487 s, including JVM restart. Final outcomes were four accepted IDs, two duplicates, two invalid (including malformed JSON), one conflict and one late arrival. Financial difference was zero. Container peak was 440.9 MiB. This verifies the tested replay boundary only.
+Elapsed time from injected exception to return of the restarted replay query was 16.487 s, including JVM restart. Final outcomes were four accepted IDs, two duplicates, two invalid (including malformed JSON), one conflict and one late arrival. Financial difference was zero. Container peak was 440.9 MiB. This verifies the tested replay boundary only. The timer ends when the restarted query returns, before the subsequent delivery check.
 
 ## Bounded benchmark
 

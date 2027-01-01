@@ -8,10 +8,10 @@ Run one heavy check at a time. Use the root Compose project and PowerShell. Chec
 | Integration | smoke.ps1 | New committed events, checkpoint files, Streamlit health and metrics |
 | Worker control | test_controls.py | Changes live worker states, backlog and rate, ends running at 1/s |
 | Fault handling | test_faults.py | Isolated stale heartbeat, timeout, missing checkpoint and duplicate process |
-| Streaming integrity and recovery | lab.ps1 Recovery | verify_v2.py, two Spark processes, SQL lock failure, duplicates, late and conflicting deliveries |
-| Performance | lab.ps1 Benchmark | Single-partition fixed workloads with measured latency, CPU, storage and reconciliation |
+| Streaming integrity and recovery | lab.ps1 -Experiment Recovery -ConfirmLab | verify_v2.py, two Spark processes, SQL lock failure, duplicates, late and conflicting deliveries |
+| Performance | lab.ps1 -Experiment Benchmark -ConfirmLab | Single-partition fixed workloads with measured latency, CPU, storage and reconciliation |
 | dbt | tests/dbt_check.py | Explicit parse and compile, distinct artifact directory |
-| Analytical reconciliation | lab.ps1 Analytics | Isolated incremental and full builds, dbt tests and failed publication |
+| Analytical reconciliation | lab.ps1 -Experiment Analytics -ConfirmLab | Isolated incremental and full builds, dbt tests and failed publication |
 | Dashboard | tests/check_stack.py and test_analytics_ui.py | Navigation, lab instructions, real manual refresh and freshness classification |
 
 ```powershell
