@@ -1,4 +1,4 @@
-# Build 1 operations
+# Build 2 operations
 
 From the repository root on develop/v2 in Windows PowerShell with Docker Desktop running in Linux container mode. The first build downloads Python, Java, PySpark and JDBC/Kafka dependencies. NUL skips the legacy .env file.
 
@@ -20,3 +20,13 @@ docker compose --env-file NUL -p ordersv2 -f compose.yaml up -d
 ```
 
 Stop when idle. PostgreSQL data grows continuously. Preserve all named volumes. Never reset checkpoints to resolve offset errors without investigating Kafka retention and replay impact.
+
+## Isolated Build 2 verification
+
+Run from repository root. This stops application workers and the dashboard. It uses a unique PostgreSQL database and topic on the same lightweight services. Two Spark processes share a temporary checkpoint inside one disposable test container. FIXTURE_POST_COMMIT is intentional. Require exit code zero and the final reconciliation PASS. Fixture databases and topics remain for inspection and consume storage.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1
+docker compose --env-file NUL -p ordersv2 -f compose.yaml up -d --build
+powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1
+```

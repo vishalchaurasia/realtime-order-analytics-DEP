@@ -1,4 +1,4 @@
-**Phase 5 | [Build 1 PowerShell quickstart](docs/RUN.md)** - Use the root Compose stack for develop/v2. Legacy instructions follow.
+**Phase 5 | [Build 2 PowerShell quickstart](docs/RUN.md)** - Use the root Compose stack for develop/v2. Legacy instructions follow.
 
 # Real-time Order Analytics Platform (DEP)
 

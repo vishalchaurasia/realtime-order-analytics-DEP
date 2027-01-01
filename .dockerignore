@@ -1,6 +1,8 @@
 **
-!producer/
 !producer/order_producer.py
-!spark/
-!spark/streaming_consumer.py
 !dashboard.py
+!events.py
+!stream_v2.py
+!integrity.py
+!setup/v2.sql
+!verify_v2.py

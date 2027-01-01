@@ -11,3 +11,13 @@
 - Build 1 acceptance passed. Left Kafka, PostgreSQL, producer, consumer and dashboard running at http://127.0.0.1:8501 (dashboard only). Keys and topic exited 0. Stop when idle using RUN.md.
 - Streamlit health returned ok. AppTest verified empty waiting state before Spark. First batch wrote 254 rows. Fixed a smoke-test race between JDBC commit and checkpoint visibility. Rerun passed with growth 289 to 304, checkpoint files present, 304 distinct orders, 21 cancelled and INR 1,855,509 non-cancelled row value.
 - Host memory is tight. Spark warned about missing ps in the slim image and first batch took 15.18s against a 15s trigger. Streaming continued. No crash recovery or replay guarantees tested. No runtime blocker.
+
+## 2027-01-01 | Build 2 validated
+
+- Build 1 local commit e90cd44 on develop/v2. Build 2 changes remain in the working tree. No push or merge. Original ADR and audit numbering still awaits source reports.
+- orders_v2, schema v2 and /state/orders_v2 active. Verified 1,128 Build 1 rows still present and both checkpoint directories visible. No backfill.
+- Python compilation, Compose config, build, verify.ps1 and smoke.ps1 passed. Initial processing-time watermark failed in Spark, replaced with broker append time. Fixed test helper scope in second process.
+- Separate fixture database/topic, two sequential spark-submit processes. Eight offsets produced 3 accepted, 2 duplicate, 1 invalid, 1 conflict and 1 late. Transaction error rolled back. Failure after database commit before Spark completion and subsequent restart preserved 3 events, 1 order, 12,500 paise, shipped and 2 ledger entries. Subsequent delivery advanced to delivered with 4 events and 3 batches at unchanged value.
+- Dashboard test showed 16 events, 4 orders and INR 4,696. Later SQL showed 26 events, 7 orders and 2 commits. Stack running at http://127.0.0.1:8501. See RUN.md. Container memory snapshot about 899 MiB combined. Host free RAM around 809 MiB during startup. No large fixture run.
+- No runtime blocker. Fixture topics and databases retained. Risks include single broker, producer exhaustion, driver collection, full-history dashboard queries and unbounded database growth. See ARCHITECTURE.md.
+- Next: Build 3 pipeline controls and dashboard styling. Preserve replay and quarantine checks.
