@@ -1,6 +1,9 @@
 """Deterministic isolated schemas. Run in a one-off analytics container."""
 from uuid import UUID, uuid4
 import json
+import time
+from pathlib import Path
+from lab import record
 from refresh import Refresh,MARTS
 
 r=Refresh("fixture_"+uuid4().hex[:10]+"_")
@@ -58,8 +61,16 @@ assert r.execute()
 c.execute("select report_date::text,orders,active_value,delivered_value,cancellations from mart_daily")
 assert c.fetchall()==[("2026-01-31",2,10000,10000,1)]
 expected=snapshot()
-assert r.execute() and snapshot()==expected
-assert r.execute(full=True) and snapshot()==expected
+def compare(full):
+    start=time.monotonic()
+    assert r.execute(full=full)
+    wall=time.monotonic()-start
+    results=json.loads(Path("target/run_results.json").read_text())["results"]
+    fact=next(x for x in results if x["unique_id"].endswith(".fct_order_events") and x["unique_id"].startswith("model."))
+    assert snapshot()==expected
+    return dict(build_s=round(wall,3),event_fact_s=round(fact["execution_time"],4))
+
+record(incremental=compare(False),full=compare(True),events=5,equivalent=True)
 print("PASS late placement, corrected cohort, cancellation, idempotence and full equivalence",flush=True)
 published=snapshot(True)
 event(1,3,"2026-02-01T00:03:00")
@@ -67,4 +78,5 @@ assert not r.execute() and published==snapshot(True)
 c.execute("select status,error from runs order by id desc limit 1")
 status,error=c.fetchone()
 assert status=="failed" and "lifecycle" in error
+record(fixture=r.prefix,publication_retained=True,invalid_run=status)
 print("PASS rejected chronology retained previous publication",flush=True)

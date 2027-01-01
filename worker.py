@@ -29,7 +29,14 @@ def supervise(role):
     blocked = False
     restarting = None
     error = None
+    previous = (time.monotonic(),time.process_time())
     while True:
+        clock, cpu = time.monotonic(), time.process_time()
+        usage = (cpu-previous[1])*100/max(0.001,clock-previous[0])
+        previous = clock,cpu
+        rss = int(Path("/proc/self/statm").read_text().split()[1])*os.sysconf("SC_PAGE_SIZE")/2**20
+        current = Path("/sys/fs/cgroup/memory.current")
+        memory = int(current.read_text())/2**20 if current.exists() else None
         busy = query is not None and query.isActive
         with db, db.cursor() as c:
             expire(c)
@@ -55,8 +62,8 @@ def supervise(role):
                 state = "starting"
             else:
                 state = desired
-            c.execute("""UPDATE v2.workers SET desired=%s,rate=%s,state=%s,beat=now(),error=%s
-                         WHERE role=%s""", (desired, rate, state, error, role))
+            c.execute("""UPDATE v2.workers SET rss_mib=%s,cpu_pct=%s,container_mib=%s,desired=%s,rate=%s,state=%s,beat=now(),error=%s
+                         WHERE role=%s""", (rss, usage, memory, desired, rate, state, error, role))
             if cmd and (action == "rate" or (state == desired and not restart)):
                 c.execute("UPDATE v2.commands SET result='acknowledged',finished=now() WHERE id=%s", (ident,))
         try:

@@ -38,3 +38,11 @@
 - Three live publications succeeded. Run 3 took 17.04 s. 13 models and 36 tests passed, zero skips. Reconciled 3,324 events, 858 orders, 101 cancellations, INR 1,866,493 non-cancelled and INR 1,862,946 delivered. Daily, customer and SKU comparisons matched.
 - Isolated repeated incremental and full-build equivalence passed after backdated placement and state changes. Invalid chronology failed as expected and preserved published tables. Scheduler due decision, lock refusal, Streamlit refresh, stale classification, all pages and smoke passed. Recovery fixture preserved INR 125. Backlog 12 -> 32 -> 0 with checkpoint retained.
 - Analytics idle sample 16 MiB, final container peak 127.6 MiB. Small local data only. Capture scans source keys and copies current orders. Fixture schemas retained. No runtime blocker. Next Build 5 covers isolated outage tests, resilience and recovery procedures.
+
+## 2027-01-01 | Build 5 validated locally
+
+- Build 4 preserved as e3a1167 on develop/v2. Build 5 remains in the working tree. No push, merge or release tag. No original ADR/audit mapping found.
+- Engineering Lab is page six. Host-confirmed launcher and measured results are documented in EVIDENCE.md. Recovery, Benchmark and Analytics all passed. Normal workers restored to running at 1/s. HTTP health returned ok.
+- Post-commit replay 16.487 s, 3 events and INR 125 unchanged, fourth event delivered, zero financial difference. Rate windows 1/3/5 accepted 108 measured records with zero final lag. Full and repeated incremental dbt results matched. Invalid chronology retained the prior publication.
+- Fresh startup verified on separate ordersfresh5 volumes. That project is stopped and its data retained. All four Python images passed pip check. dbt parsed and compiled. Five contract/unit tests and six-page navigation passed. Fixed control test timing to wait for a fresh batch after restart. Live backlog 8 -> 27 -> 0, checkpoint generation preserved, smoke growth 4,496 -> 4,506. Real screenshots in docs/screens.
+- CI YAML parsed locally. GitHub execution pending approval to publish. Lab datasets retained. No capacity or unconditional exactly-once claim. Next actions are review and any separately authorized release work.

@@ -48,6 +48,7 @@ kafka = KafkaConsumer(bootstrap_servers=os.environ["KAFKA_BOOTSTRAP_SERVERS"],
                       group_id=None, enable_auto_commit=False)
 tp = TopicPartition("orders_v2", 0)
 wait(lambda: set(states().values()) == {"running"})
+wait(lambda: rows("SELECT EXISTS(SELECT FROM v2.batches WHERE committed_at > now()-interval '60 seconds')")[0][0])
 baseline = identity()
 app = AppTest.from_file("dashboard.py", default_timeout=40).run()
 for page in app.radio[0].options + ["Pipeline Controls"]:

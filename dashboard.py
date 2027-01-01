@@ -24,7 +24,7 @@ h1,h2,h3{letter-spacing:-.035em}
 </style>""", unsafe_allow_html=True)
 st.sidebar.markdown("### :material/hub: Order stream")
 st.sidebar.caption("LOCAL  /  CONTROL CENTER")
-pages = ["Overview", "Pipeline Controls", "Live Monitoring", "Data Quality", "Business Analytics"]
+pages = ["Overview", "Pipeline Controls", "Live Monitoring", "Data Quality", "Business Analytics", "Engineering Lab"]
 page = st.sidebar.radio("Workspace", pages, label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.caption("Simulated orders  /  v2 data\n\nAll times UTC  /  Local access")
@@ -89,6 +89,10 @@ def controls(c, workers):
 
 
 def render(c):
+    if page == pages[5]:
+        from lab_ui import lab
+        lab(c, table, offsets)
+        return
     if page == pages[4]:
         from analytics_ui import analytics
         with c.connection:

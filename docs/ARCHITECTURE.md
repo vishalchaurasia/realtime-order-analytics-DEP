@@ -35,3 +35,9 @@ The root stack still has five long-lived containers. Streamlit submits typed com
 One small Python runner in the analytics container polls report_v2.settings every five seconds. A session advisory lock excludes a second owner. A coalesced manual request or elapsed interval launches a fixed single-threaded dbt build with a five-minute timeout. Completion, errors and source cutoff are recorded in report_v2.runs. Startup marks interrupted attempts failed. The dashboard reads a repeatable-read snapshot of published marts and run status, independent of dbt work. A failed build leaves the previous publication intact.
 
 See ANALYTICS.md for metric definitions, model grain, capture IDs and reconciliation. The operational overview still reads live transaction totals. Business Analytics reflects its own cutoff. No city contract change or historical backfill.
+
+## Build 5 Engineering Lab
+
+Streamlit reads v2.lab and worker resource samples. Logical workers measure Python process CPU time relative to wall time and resident pages from /proc. The separate container gauge reads cgroup v2 memory.current including cache and the Spark JVM. Host measurements come from the opt-in PowerShell runner. No new long-lived service or Docker socket is used.
+
+lab.ps1 checks host resources, then starts a one-off instance of the consumer or analytics image. lab.py selects fixed subprocess arguments and holds advisory lock 202712 across the experiment. The reporting scheduler takes the same lock before production refresh. Each suite writes expected outcomes, configuration, observed results, timestamps and status to PostgreSQL. Workload identities and limitations are in EVIDENCE.md. No failure injection targets the normal business tables or normal checkpoint.

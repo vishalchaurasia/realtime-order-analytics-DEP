@@ -131,7 +131,13 @@ class Refresh:
                     c.execute("select to_regclass('v2.orders'),to_regclass('v2.events')")
                     ready=all(c.fetchone())
                 if ready:
-                    self.execute()
+                    with self.db.cursor() as c:
+                        c.execute("select pg_try_advisory_lock(202712)")
+                        if c.fetchone()[0]:
+                            try:
+                                self.execute()
+                            finally:
+                                c.execute("select pg_advisory_unlock(202712)")
             time.sleep(5)
 
 

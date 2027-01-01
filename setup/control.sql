@@ -48,3 +48,9 @@ END $$;
 CREATE OR REPLACE TRIGGER totals AFTER INSERT OR UPDATE ON v2.orders FOR EACH ROW EXECUTE FUNCTION v2.rollup();
 CREATE OR REPLACE TRIGGER totals AFTER INSERT ON v2.deliveries FOR EACH ROW EXECUTE FUNCTION v2.rollup();
 CREATE OR REPLACE TRIGGER totals AFTER INSERT ON v2.batches FOR EACH ROW EXECUTE FUNCTION v2.rollup();
+create table if not exists v2.lab(
+ id bigserial primary key,kind text not null,expected text not null,config jsonb not null,
+ started timestamptz default now(),heartbeat timestamptz default now(),finished timestamptz,
+ status text not null,actual jsonb);
+alter table v2.workers add column if not exists rss_mib real, add column if not exists cpu_pct real,
+ add column if not exists container_mib real;

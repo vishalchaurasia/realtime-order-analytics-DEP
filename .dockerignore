@@ -19,3 +19,6 @@
 !dbt_project/runtime/profiles.yml
 !dbt_project/runtime/*.sql
 !analytics_ui.py
+!lab.py
+!lab_ui.py
+!benchmark.py
