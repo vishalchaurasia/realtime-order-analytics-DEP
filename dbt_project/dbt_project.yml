@@ -23,3 +23,5 @@ models:
     marts:
       +schema: analytics
       +materialized: table
+    v2:
+      +materialized: view

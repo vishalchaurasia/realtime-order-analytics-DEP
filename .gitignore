@@ -1,26 +1,52 @@
-# Python
-venv/
-__pycache__/
-*.pyc
+# Local environments, secrets and host-specific settings
 .env
+.env.*
+!.env.example
+.venv/
+venv/
+.aws/
+.secrets/
+*.pem
+*.key
+*.pfx
+*.p12
+.pgpass
+pgpass.conf
+.streamlit/secrets.toml
+dbt_project/profiles.yml
+.user.yml
 
-# Spark
+# Generated reports, logs, Spark state and database exports
+logs/
+*.log
 spark_checkpoints/
-
-# dbt
+checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+*.dump
+*.backup
+*.sql.gz
+dumps/
+pgdata/
 dbt_project/target/
 dbt_project/dbt_packages/
-dbt_project/logs/
-dbt_project/profiles.yml
+dbt_project/.dbt/
+target/
+tmp/
+*.tmp
 
-# Windows
-*.bat
+# Python and editor caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.mypy_cache/
+.vscode/
+.idea/
+.DS_Store
 Thumbs.db
 
-
-spark_checkpoints
-start_monitor.bat
-start_pipeline.bat
-start_spark.bat
-run_dbt.bat
-C:\Users\Vishal Chaurasia\Documents\GitHub\realtime-order-analytics-DEP\old_bat
+# Legacy machine-specific Windows launchers
+*.bat
+old_bat/

@@ -1,0 +1,106 @@
+version: 2
+sources:
+  - name: v2
+    schema: "{{ env_var('CAPTURE_SCHEMA', 'capture_v2') }}"
+    description: Consistent copy of v2.events and v2.orders from one committed snapshot.
+    tables:
+      - name: events
+      - name: orders
+models:
+  - name: dim_products
+    columns:
+      - name: sku
+        tests:
+          - not_null
+          - unique
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+  - name: dim_date
+    columns:
+      - name: report_date
+        tests:
+          - not_null
+          - unique
+  - name: fct_orders
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: sku
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: sku
+      - name: report_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: report_date
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: [placed, confirmed, shipped, delivered, cancelled]
+      - name: amount_paise
+        tests:
+          - not_null
+      - name: latest_event_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_order_events')
+              field: event_id
+  - name: fct_order_events
+    columns:
+      - name: event_id
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_orders')
+              field: order_id
+      - name: event_at
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: [placed, confirmed, shipped, delivered, cancelled]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: sku
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: sku
+      - name: amount_paise
+        tests:
+          - not_null
+      - name: step
+        tests:
+          - not_null
+      - name: capture_id
+        tests:
+          - not_null

@@ -54,6 +54,10 @@ JDBC_URL = (
     f"{os.getenv('POSTGRES_DB', 'order_analytics')}"
 )
 
+if os.getenv("POSTGRES_PASSWORD_FILE"):
+    with open(os.environ["POSTGRES_PASSWORD_FILE"]) as secret:
+        os.environ["POSTGRES_PASSWORD"] = secret.read().strip()
+
 JDBC_PROPS = {
     "user":     os.getenv("POSTGRES_USER", "postgres"),
     "password": os.getenv("POSTGRES_PASSWORD", "postgres"),
@@ -160,8 +164,8 @@ def run():
         transformed_df.writeStream
         .foreachBatch(write_batch_to_postgres)
         .outputMode("append")
-        .option("checkpointLocation", "./spark_checkpoints/raw_orders")
-        .trigger(processingTime="30 seconds")   # micro-batch every 30 sec
+        .option("checkpointLocation", os.getenv("CHECKPOINT_PATH", "./spark_checkpoints/raw_orders"))
+        .trigger(processingTime=os.getenv("BATCH_INTERVAL", "30 seconds"))   # micro-batch every 30 sec
         .start()
     )
 
