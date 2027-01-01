@@ -47,10 +47,19 @@
 - Fresh startup verified on separate ordersfresh5 volumes. That project is stopped and its data retained. All four Python images passed pip check. dbt parsed and compiled. Five contract/unit tests and six-page navigation passed. Fixed control test timing to wait for a fresh batch after restart. Live backlog 8 -> 27 -> 0, checkpoint generation preserved, smoke growth 4,496 -> 4,506. Real screenshots in docs/screens.
 - CI YAML parsed locally. GitHub execution pending approval to publish. Lab datasets retained. No capacity or unconditional exactly-once claim. Next actions are review and any separately authorized release work.
 
-## Phase 6.1 | Approved locally, awaiting push approval
+## Phase 6.1 | Approved locally
 
 - 2027-01-01. Build 5 is 5dcbb5e. Phase 6.1 approved for local commit on develop/v2. Retain realtime-order-analytics-DEP and existing history. MIT license added for Vishal Chaurasia, 2026-2027.
 - Finalized README, evidence, portfolio notes, operating guides, ignore rules and [draft release notes](RELEASE-v2.0.0.md). Removed generated dbt metadata and two logs from tracking only. Local files remain.
 - Previous audit covered 10 reachable commits, 136 blobs and one annotated tag including stash history. No high-confidence live secret was identified. Historical local paths, generated identifiers, attribution and legacy example defaults remain. The audit excluded unreachable objects and remote-only history.
-- Original ADR and audit numbering remain unresolved. Hosted CI has not run. Feature freeze remains active.
-- Next action requires explicit push approval. Merge, release tagging, publication and CV changes remain unauthorized.
+- Original ADR and audit numbering remain unresolved. Hosted CI was pending at local approval. Feature freeze remains active.
+
+## Phase 6.2 | Published development branch, merge approval pending
+
+- Created origin/develop/v2 and configured upstream tracking. Local and remote SHA verified as 6cf76d224d61fcd88a6311fb651d317fa598ddd6. Only develop/v2 was pushed.
+- [Hosted validation run 53159720723](https://github.com/vishalchaurasia/realtime-order-analytics-DEP/actions/runs/53159720723) passed on 6cf76d2. GitHub reported success for the validation job.
+
+## Phase 6.3 | CI maintenance and pull request preparation
+
+- Updated checkout to v7.0.1 and setup-python to v7.1.0. Python 3.11, read-only permissions and the existing validation steps remain unchanged.
+- Check the new revision's hosted run separately before merge approval. No merge, release or CV changes authorized.
